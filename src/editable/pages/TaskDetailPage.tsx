@@ -114,9 +114,16 @@ const mapSrcFor = (post: SitePost) => {
 }
 
 export function TaskDetailView({ task, post, related, comments = [] }: { task: TaskKey; post: SitePost; related: SitePost[]; comments?: Array<{ id: string; name: string; comment: string; createdAt: string }> }) {
+  const taskConfig = getTaskConfig(task)
   return (
     <EditableSiteShell>
-      <main style={taskThemeStyle(task)} className="min-h-screen bg-[var(--tk-bg)] text-[var(--tk-text)]">
+      <main style={taskThemeStyle(task)} className="task-detail-shell min-h-screen bg-[var(--tk-bg)] text-[var(--tk-text)]">
+        <header className="directory-grid border-b-[8px] border-[var(--tk-accent)] bg-[#2c3639] text-white">
+          <div className="mx-auto flex max-w-[var(--editable-container)] flex-col justify-between gap-5 px-6 py-9 sm:flex-row sm:items-end lg:px-8">
+            <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[var(--tk-accent)]">Local directory · {taskConfig?.label || task}</p><p className="editable-display mt-2 line-clamp-1 text-2xl font-bold sm:text-3xl">{post.title || 'Listing details'}</p></div>
+            <Link href={taskConfig?.route || '/'} className="inline-flex w-fit items-center gap-2 border border-white/20 px-4 py-2.5 text-xs font-bold uppercase tracking-[.12em] text-white/75 transition hover:border-[var(--tk-accent)] hover:text-white"><ArrowLeft className="h-4 w-4" /> Browse more</Link>
+          </div>
+        </header>
         {task === 'listing' ? <ListingDetail post={post} related={related} /> : null}
         {task === 'classified' ? <ClassifiedDetail post={post} related={related} /> : null}
         {task === 'image' ? <ImageDetail post={post} related={related} /> : null}
@@ -419,7 +426,7 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
 
 // ----- Shared building blocks -----
 function Divider() {
-  return <div className="my-10 h-px bg-[var(--tk-line)]" />
+  return <div className="my-10 h-[3px] w-20 bg-[var(--tk-accent)]" />
 }
 
 function BodyContent({ post, compact = false }: { post: SitePost; compact?: boolean }) {
@@ -437,7 +444,7 @@ function InfoGrid({ items }: { items: Array<[string, string, typeof MapPin]> }) 
   return (
     <div className="mt-8 grid gap-3 sm:grid-cols-2">
       {visible.map(([label, value, Icon]) => (
-        <div key={label} className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-4">
+        <div key={label} className="border border-[var(--tk-line)] border-l-4 border-l-[var(--tk-accent)] bg-[var(--tk-surface)] p-4">
           <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[var(--tk-muted)]"><Icon className="h-4 w-4 text-[var(--tk-accent)]" /> {label}</div>
           <p className="mt-2 break-words text-sm font-medium leading-6">{value}</p>
         </div>
@@ -460,7 +467,7 @@ function ImageStrip({ images, label, large = false }: { images: string[]; label:
 
 function MapBox({ src, label }: { src: string; label: string }) {
   return (
-    <div className="overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
+    <div className="overflow-hidden border border-[var(--tk-line)] border-t-4 border-t-[var(--tk-accent)] bg-[var(--tk-surface)]">
       <div className="flex items-center gap-2 p-4 text-sm font-semibold"><MapPin className="h-4 w-4 text-[var(--tk-accent)]" /> {label || 'Map location'}</div>
       <iframe src={src} title="Map" loading="lazy" className="h-72 w-full border-0" />
     </div>
@@ -478,7 +485,7 @@ function ContactAction({ website, phone, email, bare = false }: { website?: stri
   )
   if (bare) return <div className="mt-6">{buttons}</div>
   return (
-    <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6">
+    <div className="border border-[var(--tk-line)] border-t-4 border-t-[var(--tk-accent)] bg-[var(--tk-surface)] p-6">
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--tk-muted)]">Quick actions</p>
       <div className="mt-4">{buttons}</div>
     </div>
@@ -487,14 +494,14 @@ function ContactAction({ website, phone, email, bare = false }: { website?: stri
 
 function BadgeLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--tk-line)] bg-[var(--tk-raised)] px-4 py-3 text-sm">
+    <div className="flex items-center justify-between gap-4 border border-[var(--tk-line)] bg-[var(--tk-raised)] px-4 py-3 text-sm">
       <span className="font-medium uppercase tracking-[0.12em] text-[var(--tk-muted)]">{label}</span>
       <span className="font-semibold">{value}</span>
     </div>
   )
 }
 
-function RelatedPanel({ task, post, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
+function RelatedPanel({ task, post: _post, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
   const taskConfig = getTaskConfig(task)
   return (
     <div className="space-y-6">
